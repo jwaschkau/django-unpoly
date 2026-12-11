@@ -36,6 +36,25 @@ Unpoly 2 integration and utilities for Django
 * django-debug-toolbar support (https://github.com/jazzband/django-debug-toolbar).
 * django-concurrency support (https://github.com/saxix/django-concurrency).
 
+## Compatibility tests
+
+CI runs the same test suite against Django 5.2 LTS on Python 3.11, 3.12, 3.13,
+and 3.14 on Linux, macOS, and Windows. Each job installs the latest available
+Django 5.2 patch release. Explicitly selecting Django in each job prevents pip
+from silently testing a different Django series on a different Python version.
+
+The matrix follows the intersection of [maintained Python versions](https://devguide.python.org/versions/),
+[maintained Django LTS releases](https://www.djangoproject.com/download/#supported-versions),
+and [Django's supported Python versions](https://docs.djangoproject.com/en/5.2/faq/install/#what-python-version-can-i-use-with-django).
+Python 3.15 is maintained but is not supported by Django 5.2. This matrix does not
+change which versions the package can be installed on.
+
+To run a single combination locally with tox 4 and its Python interpreter installed:
+
+```sh
+python -m tox -e py312-django52
+```
+
 ## Credits
 
 This package was created with [Cookiecutter](https://github.com/audreyr/cookiecutter) and the [zillionare/cookiecutter-pypackage](https://github.com/zillionare/cookiecutter-pypackage) project template.
