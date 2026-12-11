@@ -87,3 +87,26 @@ class MyUnpolyModelView(UpDjangoConcurrencyMixin, UpModelViewMixin, UpdateView):
     template_name = 'django_unpoly/form.unpoly.html'
     model = MyModel
 ```
+
+## Insert a sibling fragment (optional)
+
+After loading Unpoly, include the extension in your layout. The template must
+load Django's `static` tag library.
+
+```html
+<script src="{% static 'django_unpoly/unpoly-sibling-insert.js' %}"></script>
+```
+
+Set both response headers from your view:
+
+```python
+response["X-Up-Insert-Sibling-After"] = "#existing-row"
+response["X-Up-Insert-Sibling-Source"] = "#new-row"
+```
+
+The first selector identifies an element already in the page; the second
+identifies an element in the response HTML. The extension inserts the new
+element immediately after the anchor and initializes it with Unpoly. Include
+the source in the final response when redirecting. Use trusted server-rendered
+HTML, as you would for normal Unpoly updates. The extension is not loaded by
+default and does not change application-specific pagination.

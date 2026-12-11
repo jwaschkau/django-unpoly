@@ -41,10 +41,16 @@ jobs:
         run:
           tox
 
+      - name: Test Django 5.2 explicitly
+        if: matrix.os == 'ubuntu-22.04' && matrix.python-versions == 3.12
+        run: tox -e django52
+
       - name: list files
         run: ls -l .
 
   publish_dev_build:
+    # Keep draft pull requests from publishing an unmerged build.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     # if test failed, we should not publish
     needs: test
     runs-on: ubuntu-latest
