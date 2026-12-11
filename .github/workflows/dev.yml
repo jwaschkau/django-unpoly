@@ -13,38 +13,38 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   test:
-    # The type of runner that the job will run on
+    name: Python ${{ matrix.python.version }} / Django ${{ matrix.django.version }} / ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        python-versions: [3.8, 3.9, '3.10', 3.11, 3.12]
+        # Only combinations supported by both CPython and Django LTS.
+        python:
+          - {version: '3.11', factor: py311}
+          - {version: '3.12', factor: py312}
+          - {version: '3.13', factor: py313}
+          - {version: '3.14', factor: py314}
+        django:
+          - {version: '5.2', factor: django52}
         os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-versions }}
+          python-version: ${{ matrix.python.version }}
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry tox tox-gh-actions
+      - name: Install tox
+        run: python -m pip install "tox>=4,<5"
 
-      - name: test with tox
-        run:
-          tox
-
-      - name: list files
-        run: ls -l .
+      - name: Run tests
+        run: python -m tox -e ${{ matrix.python.factor }}-${{ matrix.django.factor }}
 
   publish_dev_build:
+    # Keep draft pull requests from publishing an unmerged build.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     # if test failed, we should not publish
     needs: test
     runs-on: ubuntu-latest
@@ -52,12 +52,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install poetry tox tox-gh-actions
+          python -m pip install poetry "tox>=4,<5"
 
       - name: test with tox
         run:

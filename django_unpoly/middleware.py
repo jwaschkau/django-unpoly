@@ -1,4 +1,4 @@
-from urllib.parse import urlencode
+from urllib.parse import urldefrag, urlencode
 from django.http.response import HttpResponseBase
 
 
@@ -33,8 +33,12 @@ class UpMiddleware:
         for header, value in self._get_up_redirect_headers(response):
             params[header] = response[header]
         if params:
-            separator = '?' if '?' not in response.url else '&'
-            response['Location'] += separator + urlencode(params)
+            url, fragment = urldefrag(response.url)
+            separator = '&' if '?' in url else '?'
+            location = url + separator + urlencode(params)
+            if fragment:
+                location += '#' + fragment
+            response['Location'] = location
         return response
 
     def _remove_up_params(self, GET, up_params):
