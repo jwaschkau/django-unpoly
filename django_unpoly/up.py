@@ -11,7 +11,7 @@ from django_unpoly.pagination import sibling_pks, with_force_pks
 
 
 class UpModelIdMixin:
-    def up_id(self) -> str:
+    def up_id(self) -> str:  # Stable row ID for the template's [up-id].
         return f"{self.__class__.__name__}_{self.pk}"
 
 
@@ -23,21 +23,22 @@ class UpMixin:
     up_accept_layer: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Accept-Layer
     up_dismiss_layer: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Dismiss-Layer
     up_events: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Events
-    up_fail_mode: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Fail-Mode
+    up_fail_mode: typing.Union[str, None, typing.Callable] = None  # Currently sends X-Up-Accept-Layer.
     up_fail_target: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Fail-Target
-    up_location: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/https://unpoly.com/X-Up-Location
+    up_location: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/api/X-Up-Location
     up_method: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Method
     up_reload_from_time: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Reload-From-Time
     up_title: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Title
 
-    up_expire_cache = None
-    up_sibling_insert_after = None
-    up_sibling_insert_source = None
-    up_force_sibling_pks = False
+    up_expire_cache = None  # URL pattern to expire: https://unpoly.com/api/X-Up-Expire-Cache
+    # django-unpoly extension, not built-in Unpoly; see docs/usage.md.
+    up_sibling_insert_after = None  # Selector for the anchor already on the page.
+    up_sibling_insert_source = None  # Selector for the new sibling in the response HTML.
+    up_force_sibling_pks = False  # Send row IDs on redirect for ForcePksPaginator.
 
     # Unpoly template
-    layer: typing.Union[str, typing.Callable] = 'root'
-    target: typing.Union[str, None, typing.Callable] = ':none'  # :none = Do not replace anyting on site
+    layer: typing.Union[str, typing.Callable] = 'root'  # Layer to render into ([up-layer]).
+    target: typing.Union[str, None, typing.Callable] = ':none'  # Don't replace a fragment by default.
 
     def _get_value(self, attribute):
         if callable(attribute):
@@ -96,21 +97,22 @@ class UpMixin:
 
 
 class UpFormMixin(UpMixin):
-    autosubmit: bool = False
-    scroll = None
-    title = None
-    subtitle = None
-    hint = None
-    submit_text = None
-    cancel_url = None
-    form_fail_target = None
-    form_fallback = None
-    form_disable = False
-    up_preserve_encoded_slashes = False
+    # Form attributes: https://unpoly.com/api/up.submit
+    autosubmit: bool = False  # [up-autosubmit]: submit when a field changes.
+    scroll = None  # [up-scroll]: how to scroll after rendering the response.
+    title = None  # Override the card title.
+    subtitle = None  # Override the card's navigation text.
+    hint = None  # Show a hint above the form fields.
+    submit_text = None  # Override the submit button label.
+    cancel_url = None  # Cancel link shown only outside Unpoly requests.
+    form_fail_target = None  # [up-fail-target]: selector to update on form errors.
+    form_fallback = None  # [up-fallback]: what to render if the target doesn't match.
+    form_disable = False  # [up-disable]: disable form inputs while submitting.
+    up_preserve_encoded_slashes = False  # Keep %2F in redirect paths through one decode.
 
     def form_invalid(self, *args, **kwargs):
-        # Signaling failed form submissions
-        # https://unpoly.com/up.protocol
+        # A 422 response makes Unpoly render the form's failure target.
+        # https://unpoly.com/learn/server-protocol
         response: HttpResponseBase = super().form_invalid(*args, **kwargs)
         response.status_code = 422
         return response
@@ -153,4 +155,5 @@ class UpDjangoConcurrencyMixin(UpMixin):
 
 
 class UpModelViewMixin(UpFormMixin):
+    # Replace the model's fragment rather than the whole page.
     target: typing.Union[str, None, typing.Callable] = lambda self: f'*[up-id=\'{self.object.unpoly_id()}\']'
