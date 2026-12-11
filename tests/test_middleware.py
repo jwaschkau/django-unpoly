@@ -2,7 +2,6 @@
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from django.conf import settings
 from django.http import HttpResponse, HttpResponseNotModified, HttpResponseRedirect
 from django.test import RequestFactory
 
@@ -11,8 +10,6 @@ from django_unpoly.middleware import UpMiddleware
 
 @pytest.fixture
 def factory():
-    if not settings.configured:
-        settings.configure(DEFAULT_CHARSET="utf-8", SECRET_KEY="django-unpoly-test")
     return RequestFactory()
 
 

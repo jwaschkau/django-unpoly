@@ -1,12 +1,22 @@
 {% extends "layout.html" %}
+{% load i18n %}
+
+{% block card_title %}{% if title %}{{ title }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block card_nav %}{% if subtitle %}{{ subtitle }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block card_body %}
-    <form id='up_form' method="post"{% if target %} up-target="{{ target }}" up-layer="{{ layer }}" up-fail-layer="any"{% endif %}{% if autosubmit %} up-autosubmit {% endif %}class="form-horizontal" autocomplete="off">
+    <form id='up_form' method="post"{% if target %} up-target="{{ target }}" up-layer="{{ layer }}" up-fail-layer="any"{% endif %}{% if autosubmit %} up-autosubmit{% endif %}{% if scroll %} up-scroll="{{ scroll }}"{% endif %}{% if form_fail_target %} up-fail-target="{{ form_fail_target }}"{% endif %}{% if form_fallback %} up-fallback="{{ form_fallback }}"{% endif %}{% if form_disable %} up-disable{% endif %} class="form-horizontal" autocomplete="off">
         {% csrf_token %}
-        {{ form }}
+        {% if hint %}<p>{{ hint }}</p>{% endif %}
+        {% block form_fields %}{{ form }}{% endblock %}
     </form>
+    {% block card_extra_body %}{% endblock %}
 {% endblock card_body %}
 
 {% block card_footer %}
-    <button type="submit" form="up_form" class="btn btn-primary no-print">Send</button>
+    {% if cancel_url and not request.is_unpoly %}
+        <a href="{{ cancel_url }}" class="btn btn-secondary no-print">{% trans "Cancel" %}</a>
+    {% endif %}
+    {% block actions %}{% endblock %}
+    <button type="submit" form="up_form" class="btn btn-primary no-print">{% if submit_text %}{{ submit_text }}{% else %}{% trans "Send" %}{% endif %}</button>
 {% endblock card_footer %}
