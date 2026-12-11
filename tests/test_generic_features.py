@@ -40,6 +40,17 @@ def test_header_options_preserve_default_redirect():
     assert response.url == "/rows/?keep=1#rows"
 
 
+@pytest.mark.parametrize("accept_layer", [None, '"saved"'])
+def test_legacy_fail_mode_does_not_send_or_override_accept_layer(accept_layer):
+    request = RequestFactory().get("/", HTTP_X_UP_FAIL_MODE="drawer")
+    response = FormView.as_view(
+        up_fail_mode='"drawer"', up_accept_layer=accept_layer
+    )(request)
+
+    assert "X-Up-Fail-Mode" not in response
+    assert response.get("X-Up-Accept-Layer") == accept_layer
+
+
 def test_partial_or_empty_selectors_do_not_add_headers():
     request = RequestFactory().get("/")
     response = FormView.as_view(up_sibling_insert_source=lambda: None)(request)

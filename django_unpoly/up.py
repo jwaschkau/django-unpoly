@@ -23,12 +23,14 @@ class UpMixin:
     up_accept_layer: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Accept-Layer
     up_dismiss_layer: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Dismiss-Layer
     up_events: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Events
-    up_fail_mode: typing.Union[str, None, typing.Callable] = None  # Currently sends X-Up-Accept-Layer.
     up_fail_target: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Fail-Target
     up_location: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/api/X-Up-Location
     up_method: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Method
     up_reload_from_time: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Reload-From-Time
     up_title: typing.Union[str, None, typing.Callable] = None  # https://unpoly.com/X-Up-Title
+
+    # Deprecated no-op: X-Up-Fail-Mode is a request header.
+    up_fail_mode: typing.Union[str, None, typing.Callable] = None
 
     up_expire_cache = None  # URL pattern to expire: https://unpoly.com/api/X-Up-Expire-Cache
     # django-unpoly extension, not built-in Unpoly; see docs/usage.md.
@@ -65,7 +67,6 @@ class UpMixin:
             'up_accept_layer': 'X-Up-Accept-Layer',
             'up_dismiss_layer': 'X-Up-Dismiss-Layer',
             'up_events': 'X-Up-Events',
-            'up_fail_mode': 'X-Up-Accept-Layer',
             'up_fail_target': 'X-Up-Fail-Target',
             'up_location': 'X-Up-Location',
             'up_method': 'X-Up-Method',

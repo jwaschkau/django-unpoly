@@ -186,6 +186,12 @@ provided. The template exposes `form_fields`, `card_extra_body`, and `actions`
 blocks, so an application can supply its own renderer or extra controls without
 adding dependencies to the library.
 
+The legacy `up_fail_mode` option no longer affects the response.
+[`X-Up-Fail-Mode`](https://unpoly.com/api/X-Up-Fail-Mode) is sent by Unpoly in
+the request, not by the view in the response. To choose which layer displays
+form errors, use `up-fail-layer` in your form template. To intentionally accept
+and close an overlay, use `up_accept_layer`.
+
 For installations that decode encoded path separators once during routing,
 `up_preserve_encoded_slashes = True` lets the form view preserve an encoded
 slash in a same-host success redirect path. The option does not rewrite the
